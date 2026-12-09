@@ -8,9 +8,10 @@
 </head>
 <body>
     <header>
-        <a href="index.html" class="logo">Alat PDF Saya</a>
+        <div class="logo">Alat PDF Saya</div>
         <nav><a href="#">Semua peralatan</a></nav>
     </header>
+
     <main>
         <section class="hero">
             <div class="hero-icon">📄</div>
@@ -19,7 +20,10 @@
         </section>
 
         <section class="grid-container">
-            <div class="tool-card" onclick="window.location.href='merge.html'"><span class="star">☆</span><div class="tool-icon">🔗</div><h3>Gabungkan PDF</h3></div>
+            <!-- Kotak Gabungkan PDF (Hanya ini yang aktif) -->
+            <div class="tool-card" onclick="bukaModal()"><span class="star">☆</span><div class="tool-icon">🔗</div><h3>Gabungkan PDF</h3></div>
+            
+            <!-- Kotak Lainnya (Hanya Tampilan) -->
             <div class="tool-card"><span class="star">☆</span><div class="tool-icon">✂️</div><h3>PDF terpisah</h3></div>
             <div class="tool-card"><span class="star">☆</span><div class="tool-icon">🗜️</div><h3>Kompres PDF</h3></div>
             <div class="tool-card"><span class="star">☆</span><div class="tool-icon">✏️</div><h3>Edit PDF</h3></div>
@@ -45,5 +49,104 @@
             <div class="tool-card"><span class="star">☆</span><div class="tool-icon">📝</div><h3>Buat PDF</h3></div>
         </section>
     </main>
+
+    <!-- Kotak Dialog (Modal) untuk Proses Gabungkan -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal-box">
+            <h2 id="modal-title">Gabungkan PDF</h2>
+            <p style="color: #666; margin-top: 10px; font-size: 14px;">Pilih minimal 2 file PDF yang ingin digabungkan.</p>
+            
+            <input type="file" id="file-input" multiple accept="application/pdf" style="display: none;">
+            
+            <button class="btn-pilih" id="btn-pilih" onclick="document.getElementById('file-input').click()">📁 Pilih Berkas</button>
+            
+            <div id="file-status" style="font-size: 14px; color: #333; margin-bottom: 10px;"></div>
+            
+            <button class="btn-pilih" id="btn-proses" style="display: none;">Mulai Gabungkan</button>
+            
+            <div class="loading" id="loading">⏳ Sedang memproses... Mohon tunggu.</div>
+            
+            <a href="#" id="btn-unduh" class="btn-unduh">⬇️ Unduh Hasil PDF</a>
+            
+            <br><br>
+            <button onclick="tutupModal()" style="background: none; border: none; color: #999; cursor: pointer; text-decoration: underline;">Tutup</button>
+        </div>
+    </div>
+
+    <!-- Library Pemroses PDF -->
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    
+    <!-- Logika Aplikasi -->
+    <script>
+        let filesToMerge = [];
+
+        function bukaModal() {
+            document.getElementById('modal').style.display = 'flex';
+            resetModal();
+        }
+
+        function tutupModal() {
+            document.getElementById('modal').style.display = 'none';
+            resetModal();
+        }
+
+        function resetModal() {
+            filesToMerge = [];
+            document.getElementById('file-input').value = '';
+            document.getElementById('file-status').innerHTML = '';
+            document.getElementById('btn-proses').style.display = 'none';
+            document.getElementById('btn-unduh').style.display = 'none';
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('btn-pilih').style.display = 'inline-block';
+        }
+
+        // Saat file dipilih
+        document.getElementById('file-input').addEventListener('change', function(e) {
+            const files = e.target.files;
+            if (files.length > 0) {
+                filesToMerge = files;
+                document.getElementById('file-status').innerHTML = `<b>${files.length} file terpilih.</b>`;
+                document.getElementById('btn-proses').style.display = 'inline-block';
+                document.getElementById('btn-pilih').style.display = 'none';
+            }
+        });
+
+        // Saat tombol Mulai Gabungkan diklik
+        document.getElementById('btn-proses').addEventListener('click', async function() {
+            if (filesToMerge.length < 2) return alert("Pilih minimal 2 file ya!");
+            
+            // UI Loading
+            document.getElementById('btn-proses').style.display = 'none';
+            document.getElementById('loading').style.display = 'block';
+
+            try {
+                const { PDFDocument } = PDFLib;
+                const mergedPdf = await PDFDocument.create();
+
+                for (let i = 0; i < filesToMerge.length; i++) {
+                    const arrayBuffer = await filesToMerge[i].arrayBuffer();
+                    const pdf = await PDFDocument.load(arrayBuffer);
+                    const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
+                    copiedPages.forEach((page) => mergedPdf.addPage(page));
+                }
+
+                const mergedPdfBytes = await mergedPdf.save();
+                const blob = new Blob([mergedPdfBytes], { type: 'application/pdf' });
+                const url = URL.createObjectURL(blob);
+
+                // Sembunyikan loading, tampilkan tombol unduh
+                document.getElementById('loading').style.display = 'none';
+                const btnUnduh = document.getElementById('btn-unduh');
+                btnUnduh.href = url;
+                btnUnduh.download = 'Hasil_Gabungan_PDF.pdf';
+                btnUnduh.style.display = 'inline-block';
+
+            } catch (error) {
+                alert("Gagal memproses: " + error.message);
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('btn-proses').style.display = 'inline-block';
+            }
+        });
+    </script>
 </body>
 </html>
