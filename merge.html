@@ -6,7 +6,6 @@
     <title>Gabungkan PDF - Alat PDF Saya</title>
     <link rel="stylesheet" href="style.css">
     <style>
-        /* CSS Khusus untuk halaman ini */
         .workspace-container {
             max-width: 900px;
             margin: 40px auto;
@@ -23,10 +22,6 @@
             padding: 50px 20px;
             margin: 20px 0;
             transition: background 0.3s;
-        }
-        .drop-zone.dragover {
-            background-color: #d6eaf8;
-            border-color: #2980b9;
         }
         .btn-pilih {
             background-color: #f39c12;
@@ -46,7 +41,6 @@
         .fitur-list { margin: 15px 0; color: #666; font-size: 14px; }
         .fitur-list span { margin: 0 10px; }
         
-        /* Area Iklan */
         .ad-banner {
             background: #ecf0f1;
             border: 1px solid #bdc3c7;
@@ -80,7 +74,7 @@
                 <span>✓ Aman</span>
             </div>
 
-            <!-- Kotak Drag and Drop -->
+            <!-- KOTAK 1: PILIH FILE -->
             <div class="drop-zone" id="drop-zone">
                 <button class="btn-pilih" id="btn-pilih">
                     📁 Pilih berkas
@@ -89,14 +83,34 @@
                 <input type="file" id="file-input" multiple accept="application/pdf" style="display: none;">
                 
                 <div class="ikon-eksternal">
-                    <!-- Ikon Google Drive -->
                     <img src="https://upload.wikimedia.org/wikipedia/commons/d/da/Google_Drive_logo.png" alt="Drive">
-                    <!-- Ikon Dropbox -->
                     <img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Dropbox_Icon.svg" alt="Dropbox">
                 </div>
             </div>
 
-            <!-- Area Iklan (Sesuai Gambar 1) -->
+            <!-- KOTAK 2: PREVIEW & TOMBOL PROSES (Tersembunyi di awal) -->
+            <div id="preview-area" style="display: none; text-align: center; margin-top: 20px;">
+                <div id="file-list" style="display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; margin-bottom: 20px;">
+                    <!-- File yang dipilih akan muncul di sini -->
+                </div>
+                <button id="btn-proses-gabung" style="background: #f39c12; color: white; padding: 15px 40px; font-size: 18px; font-weight: bold; border: none; border-radius: 30px; cursor: pointer;">
+                    Gabungkan PDF
+                </button>
+
+                <!-- KOTAK 3: HASIL AKHIR (Tersembunyi di awal) -->
+                <div id="hasil-area" style="display: none; margin-top: 30px; border: 2px dashed #2ecc71; padding: 30px; border-radius: 10px; background: #f9fff9;">
+                    <h2 style="color: #2ecc71; margin-bottom: 10px;">✅ Berhasil Digabungkan!</h2>
+                    <p style="color: #666; margin-bottom: 20px;">File PDF kamu sudah siap diunduh secara manual.</p>
+                    
+                    <a href="#" id="btn-unduh-manual" style="background: #3498db; color: white; padding: 15px 40px; font-size: 18px; font-weight: bold; border-radius: 30px; text-decoration: none; display: inline-block;">
+                        ⬇️ Unduh Hasil PDF
+                    </a>
+                    <br><br>
+                    <a href="merge.html" style="color: #7f8c8d; text-decoration: none; font-size: 14px;">Mulai Ulang</a>
+                </div>
+            </div>
+
+            <!-- AREA IKLAN -->
             <div class="ad-banner">
                 <div class="ad-text">Iklan</div>
                 <h3>Start Monetizing Your Traffic</h3>
