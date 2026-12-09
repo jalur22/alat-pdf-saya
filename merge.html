@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gabungkan PDF - Alat PDF Saya</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* CSS Khusus untuk halaman ini */
+        .workspace-container {
+            max-width: 900px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+        .drop-zone {
+            border: 2px dashed #3498db;
+            background-color: #f0f8ff;
+            border-radius: 10px;
+            padding: 50px 20px;
+            margin: 20px 0;
+            transition: background 0.3s;
+        }
+        .drop-zone.dragover {
+            background-color: #d6eaf8;
+            border-color: #2980b9;
+        }
+        .btn-pilih {
+            background-color: #f39c12;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: background 0.3s;
+        }
+        .btn-pilih:hover { background-color: #e67e22; }
+        .fitur-list { margin: 15px 0; color: #666; font-size: 14px; }
+        .fitur-list span { margin: 0 10px; }
+        
+        /* Area Iklan */
+        .ad-banner {
+            background: #ecf0f1;
+            border: 1px solid #bdc3c7;
+            padding: 20px;
+            margin: 30px 0;
+            border-radius: 5px;
+            color: #7f8c8d;
+        }
+        .ad-text { font-size: 12px; margin-bottom: 5px; text-transform: uppercase; }
+        
+        .ikon-eksternal { display: flex; justify-content: center; gap: 20px; margin-top: 20px; }
+        .ikon-eksternal img { width: 30px; height: 30px; cursor: pointer; opacity: 0.7; transition: opacity 0.3s; }
+        .ikon-eksternal img:hover { opacity: 1; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo"><a href="index.html" style="text-decoration:none; color:inherit;">Alat PDF Saya</a></div>
+        <nav><a href="index.html">Semua peralatan</a></nav>
+    </header>
+
+    <main>
+        <div class="workspace-container">
+            <h1>Gabungkan PDF</h1>
+            <p style="color: #666; margin-top: 10px;">Gabungkan beberapa file PDF menjadi satu file PDF tanpa kehilangan kualitas.</p>
+            
+            <div class="fitur-list">
+                <span>✓ Bebas</span>
+                <span>✓ On line</span>
+                <span>✓ Tidak ada batasan</span>
+                <span>✓ Aman</span>
+            </div>
+
+            <!-- Kotak Drag and Drop -->
+            <div class="drop-zone" id="drop-zone">
+                <button class="btn-pilih" id="btn-pilih">
+                    📁 Pilih berkas
+                </button>
+                <p style="margin-top: 15px; color: #7f8c8d;">... atau seret file ke sini</p>
+                <input type="file" id="file-input" multiple accept="application/pdf" style="display: none;">
+                
+                <div class="ikon-eksternal">
+                    <!-- Ikon Google Drive -->
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/d/da/Google_Drive_logo.png" alt="Drive">
+                    <!-- Ikon Dropbox -->
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Dropbox_Icon.svg" alt="Dropbox">
+                </div>
+            </div>
+
+            <!-- Area Iklan (Sesuai Gambar 1) -->
+            <div class="ad-banner">
+                <div class="ad-text">Iklan</div>
+                <h3>Start Monetizing Your Traffic</h3>
+                <p style="font-size: 14px; margin-top: 5px;">Pasang iklan Anda di sini.</p>
+                <button style="margin-top: 10px; background: #2c3e50; color: white; border: none; padding: 8px 15px; border-radius: 5px;">OPEN ▶</button>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
