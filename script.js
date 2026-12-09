@@ -1,4 +1,6 @@
-// 1. Memuat library PDF-lib dari internet
+// ==========================================
+// 1. MEMUAT LIBRARY PDF-LIB
+// ==========================================
 const script = document.createElement('script');
 script.src = 'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js';
 document.head.appendChild(script);
@@ -8,7 +10,22 @@ script.onload = () => {
 };
 
 // ==========================================
-// FUNGSI 1: GABUNGKAN PDF
+// 2. FUNGSI BANTUAN: UNDUH FILE
+// ==========================================
+function downloadPDF(bytes, filename) {
+    const blob = new Blob([bytes], { type: 'application/pdf' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    alert("Berhasil! File PDF kamu telah diunduh.");
+}
+
+// ==========================================
+// 3. FUNGSI GABUNGKAN PDF
 // ==========================================
 async function mergePDFs(files) {
     if (typeof PDFLib === 'undefined') {
@@ -34,7 +51,7 @@ async function mergePDFs(files) {
 }
 
 // ==========================================
-// FUNGSI 2: PISAHKAN PDF (SPLIT)
+// 4. FUNGSI PISAHKAN PDF
 // ==========================================
 async function splitPDF(file) {
     if (typeof PDFLib === 'undefined') {
@@ -47,12 +64,10 @@ async function splitPDF(file) {
     const pdf = await PDFDocument.load(arrayBuffer);
     const totalPages = pdf.getPageCount();
 
-    // Minta pengguna memasukkan halaman yang ingin diambil
     let pageInput = prompt(`File PDF ini memiliki ${totalPages} halaman.\nMasukkan halaman yang ingin diambil (contoh: 1 atau 1-3):`, "1");
     
-    if (!pageInput) return; // Jika pengguna membatalkan
+    if (!pageInput) return;
 
-    // Proses input (misal "1-3" jadi array [0, 1, 2])
     let pagesToExtract = [];
     if (pageInput.includes('-')) {
         const parts = pageInput.split('-');
@@ -71,7 +86,6 @@ async function splitPDF(file) {
         return;
     }
 
-    // Buat PDF baru dan salin halaman yang dipilih
     const newPdf = await PDFDocument.create();
     const copiedPages = await newPdf.copyPages(pdf, pagesToExtract);
     copiedPages.forEach((page) => newPdf.addPage(page));
@@ -81,62 +95,97 @@ async function splitPDF(file) {
 }
 
 // ==========================================
-// FUNGSI BANTUAN: UNDUH FILE
+// 5. LOGIKA HALAMAN UTAMA (index.html)
 // ==========================================
-function downloadPDF(bytes, filename) {
-    const blob = new Blob([bytes], { type: 'application/pdf' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    alert("Berhasil! File PDF kamu telah diunduh.");
-}
+window.addEventListener('DOMContentLoaded', () => {
+    const btnMerge = document.getElementById('tool-merge');
+    const btnSplit = document.getElementById('tool-split');
+    const btnCompress = document.getElementById('tool-compress');
+    const btnEdit = document.getElementById('tool-edit');
 
-// ==========================================
-// MENGHUBUNGKAN TOMBOL DENGAN FUNGSI
-// ==========================================
-window.onload = () => {
-    const cards = document.querySelectorAll('.tool-card');
-    
-    cards.forEach(card => {
-        const title = card.innerText;
-        
-        // Jika klik Gabungkan PDF
-        if (title.includes('Gabungkan PDF')) {
-            card.addEventListener('click', () => {
-                const fileInput = document.createElement('input');
-                fileInput.type = 'file';
-                fileInput.accept = 'application/pdf';
-                fileInput.multiple = true;
-                fileInput.onchange = (e) => {
-                    const files = e.target.files;
-                    if (files.length < 2) return alert("Pilih minimal 2 file PDF.");
+    // Jika kita berada di index.html (tombol-tombol ini ada)
+    if (btnMerge) {
+        // Tombol Gabungkan sekarang mengarah ke halaman baru merge.html
+        btnMerge.addEventListener('click', () => {
+            window.location.href = 'merge.html'; 
+        });
+    }
+
+    if (btnSplit) {
+        btnSplit.addEventListener('click', () => {
+            const fileInput = document.createElement('input');
+            fileInput.type = 'file';
+            fileInput.accept = 'application/pdf';
+            fileInput.onchange = (e) => {
+                const file = e.target.files[0];
+                if (file) {
                     alert("Sedang memproses...");
-                    mergePDFs(files);
-                };
-                fileInput.click();
-            });
-        }
+                    splitPDF(file);
+                }
+            };
+            fileInput.click();
+        });
+    }
 
-        // Jika klik PDF Terpisah
-        if (title.includes('PDF terpisah')) {
-            card.addEventListener('click', () => {
-                const fileInput = document.createElement('input');
-                fileInput.type = 'file';
-                fileInput.accept = 'application/pdf';
-                fileInput.multiple = false; // Hanya 1 file
-                fileInput.onchange = (e) => {
-                    const file = e.target.files[0];
-                    if (file) {
-                        alert("Sedang memproses...");
-                        splitPDF(file);
-                    }
-                };
-                fileInput.click();
-            });
-        }
-    });
-};
+    if (btnCompress) {
+        btnCompress.addEventListener('click', () => {
+            alert("Maaf, fitur Kompres PDF sedang dalam pengembangan!");
+        });
+    }
+
+    if (btnEdit) {
+        btnEdit.addEventListener('click', () => {
+            alert("Maaf, fitur Edit PDF sedang dalam pengembangan!");
+        });
+    }
+});
+
+// ==========================================
+// 6. LOGIKA HALAMAN MERGE (merge.html)
+// ==========================================
+document.addEventListener('DOMContentLoaded', () => {
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('file-input');
+    const btnPilih = document.getElementById('btn-pilih');
+
+    // Jika kita berada di halaman merge.html
+    if (dropZone && fileInput && btnPilih) {
+        
+        // 1. Klik tombol Pilih Berkas
+        btnPilih.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        // 2. Jika file dipilih lewat tombol
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                alert(`Berhasil memilih ${e.target.files.length} file. (Preview akan dibuat di tahap selanjutnya)`);
+                // mergePDFs(e.target.files); // Akan diaktifkan setelah fitur preview siap
+            }
+        });
+
+        // 3. Efek visual saat file diseret ke atas kotak
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                dropZone.classList.add('dragover');
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('dragover');
+            }, false);
+        });
+
+        // 4. Jika file dijatuhkan (drop) ke dalam kotak
+        dropZone.addEventListener('drop', (e) => {
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                alert(`Berhasil menyeret ${files.length} file. (Preview akan dibuat di tahap selanjutnya)`);
+                // mergePDFs(files); 
+            }
+        });
+    }
+});
