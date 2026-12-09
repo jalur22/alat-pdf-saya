@@ -4,8 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gabungkan PDF - Alat PDF Saya</title>
+    <!-- Tetap memanggil style.css bawaan -->
     <link rel="stylesheet" href="style.css">
+    
     <style>
+        /* CSS KHUSUS HALAMAN INI */
         .workspace-container {
             max-width: 900px;
             margin: 40px auto;
@@ -32,14 +35,9 @@
             font-weight: bold;
             border-radius: 30px;
             cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
             transition: background 0.3s;
         }
         .btn-pilih:hover { background-color: #e67e22; }
-        .fitur-list { margin: 15px 0; color: #666; font-size: 14px; }
-        .fitur-list span { margin: 0 10px; }
         
         .ad-banner {
             background: #ecf0f1;
@@ -49,11 +47,26 @@
             border-radius: 5px;
             color: #7f8c8d;
         }
-        .ad-text { font-size: 12px; margin-bottom: 5px; text-transform: uppercase; }
         
-        .ikon-eksternal { display: flex; justify-content: center; gap: 20px; margin-top: 20px; }
-        .ikon-eksternal img { width: 30px; height: 30px; cursor: pointer; opacity: 0.7; transition: opacity 0.3s; }
-        .ikon-eksternal img:hover { opacity: 1; }
+        .file-box {
+            border: 1px solid #ccc; 
+            padding: 15px; 
+            border-radius: 8px; 
+            background: white; 
+            width: 140px; 
+            text-align: center; 
+            font-size: 13px; 
+            word-wrap: break-word;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .loading-text {
+            display: none;
+            color: #e67e22;
+            font-weight: bold;
+            margin-top: 15px;
+            font-size: 16px;
+        }
     </style>
 </head>
 <body>
@@ -65,42 +78,28 @@
     <main>
         <div class="workspace-container">
             <h1>Gabungkan PDF</h1>
-            <p style="color: #666; margin-top: 10px;">Gabungkan beberapa file PDF menjadi satu file PDF tanpa kehilangan kualitas.</p>
-            
-            <div class="fitur-list">
-                <span>✓ Bebas</span>
-                <span>✓ On line</span>
-                <span>✓ Tidak ada batasan</span>
-                <span>✓ Aman</span>
-            </div>
+            <p style="color: #666; margin-top: 10px; margin-bottom: 20px;">Gabungkan beberapa file PDF menjadi satu file tanpa kehilangan kualitas.</p>
 
             <!-- KOTAK 1: PILIH FILE -->
             <div class="drop-zone" id="drop-zone">
-                <button class="btn-pilih" id="btn-pilih">
-                    📁 Pilih berkas
-                </button>
+                <button class="btn-pilih" id="btn-pilih">📁 Pilih berkas</button>
                 <p style="margin-top: 15px; color: #7f8c8d;">... atau seret file ke sini</p>
                 <input type="file" id="file-input" multiple accept="application/pdf" style="display: none;">
-                
-                <div class="ikon-eksternal">
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/d/da/Google_Drive_logo.png" alt="Drive">
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Dropbox_Icon.svg" alt="Dropbox">
-                </div>
             </div>
 
             <!-- KOTAK 2: PREVIEW & TOMBOL PROSES (Tersembunyi di awal) -->
-            <div id="preview-area" style="display: none; text-align: center; margin-top: 20px;">
-                <div id="file-list" style="display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; margin-bottom: 20px;">
-                    <!-- File yang dipilih akan muncul di sini -->
-                </div>
+            <div id="preview-area" style="display: none; margin-top: 20px;">
+                <div id="file-list" style="display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; margin-bottom: 20px;"></div>
+                
                 <button id="btn-proses-gabung" style="background: #f39c12; color: white; padding: 15px 40px; font-size: 18px; font-weight: bold; border: none; border-radius: 30px; cursor: pointer;">
                     Gabungkan PDF
                 </button>
+                <div id="loading-indicator" class="loading-text">⏳ Sedang Memproses... Mohon Tunggu.</div>
 
                 <!-- KOTAK 3: HASIL AKHIR (Tersembunyi di awal) -->
                 <div id="hasil-area" style="display: none; margin-top: 30px; border: 2px dashed #2ecc71; padding: 30px; border-radius: 10px; background: #f9fff9;">
                     <h2 style="color: #2ecc71; margin-bottom: 10px;">✅ Berhasil Digabungkan!</h2>
-                    <p style="color: #666; margin-bottom: 20px;">File PDF kamu sudah siap diunduh secara manual.</p>
+                    <p style="color: #666; margin-bottom: 20px;">File PDF kamu sudah siap diunduh.</p>
                     
                     <a href="#" id="btn-unduh-manual" style="background: #3498db; color: white; padding: 15px 40px; font-size: 18px; font-weight: bold; border-radius: 30px; text-decoration: none; display: inline-block;">
                         ⬇️ Unduh Hasil PDF
@@ -112,14 +111,95 @@
 
             <!-- AREA IKLAN -->
             <div class="ad-banner">
-                <div class="ad-text">Iklan</div>
                 <h3>Start Monetizing Your Traffic</h3>
-                <p style="font-size: 14px; margin-top: 5px;">Pasang iklan Anda di sini.</p>
                 <button style="margin-top: 10px; background: #2c3e50; color: white; border: none; padding: 8px 15px; border-radius: 5px;">OPEN ▶</button>
             </div>
         </div>
     </main>
 
-    <script src="script.js"></script>
+    <!-- JAVASCRIPT LANGSUNG DI SINI -->
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const dropZone = document.getElementById('drop-zone');
+            const btnPilih = document.getElementById('btn-pilih');
+            const fileInput = document.getElementById('file-input');
+            const previewArea = document.getElementById('preview-area');
+            const fileList = document.getElementById('file-list');
+            const btnProses = document.getElementById('btn-proses-gabung');
+            const loadingIndicator = document.getElementById('loading-indicator');
+            const hasilArea = document.getElementById('hasil-area');
+            const btnUnduhManual = document.getElementById('btn-unduh-manual');
+
+            let fileTerpilih = [];
+
+            // Tampilkan Preview File
+            function tampilkanPreview(files) {
+                if (files.length < 2) {
+                    alert("Pilih minimal 2 file PDF ya!");
+                    return;
+                }
+                fileTerpilih = files;
+                dropZone.style.display = 'none';
+                previewArea.style.display = 'block';
+                fileList.innerHTML = '';
+
+                for (let i = 0; i < files.length; i++) {
+                    const box = document.createElement('div');
+                    box.className = 'file-box';
+                    box.innerHTML = `<div style="font-size: 30px; margin-bottom: 10px;">📄</div><b>${files[i].name}</b>`;
+                    fileList.appendChild(box);
+                }
+            }
+
+            // Klik Pilih File
+            btnPilih.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', (e) => tampilkanPreview(e.target.files));
+            
+            // Drag and drop
+            dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.style.background = '#d6eaf8'; });
+            dropZone.addEventListener('dragleave', (e) => { e.preventDefault(); dropZone.style.background = '#f0f8ff'; });
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.style.background = '#f0f8ff';
+                tampilkanPreview(e.dataTransfer.files);
+            });
+
+            // Proses Gabung
+            btnProses.addEventListener('click', async () => {
+                // Sembunyikan tombol, tampilkan loading
+                btnProses.style.display = 'none'; 
+                loadingIndicator.style.display = 'block';
+
+                try {
+                    const { PDFDocument } = PDFLib;
+                    const mergedPdf = await PDFDocument.create();
+
+                    for (let i = 0; i < fileTerpilih.length; i++) {
+                        const arrayBuffer = await fileTerpilih[i].arrayBuffer();
+                        const pdf = await PDFDocument.load(arrayBuffer);
+                        const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
+                        copiedPages.forEach((page) => mergedPdf.addPage(page));
+                    }
+
+                    const mergedPdfBytes = await mergedPdf.save();
+                    const blob = new Blob([mergedPdfBytes], { type: 'application/pdf' });
+                    const url = URL.createObjectURL(blob);
+
+                    // Tampilkan Hasil
+                    previewArea.style.display = 'none'; // Sembunyikan semua preview
+                    hasilArea.style.display = 'block';  // Tampilkan kotak hijau
+                    btnUnduhManual.href = url;
+                    btnUnduhManual.download = 'Hasil_Gabungan_PDF.pdf';
+
+                } catch (error) {
+                    alert("Terjadi Kesalahan: " + error.message);
+                    // Kembalikan ke keadaan semula jika error
+                    btnProses.style.display = 'block';
+                    loadingIndicator.style.display = 'none';
+                }
+            });
+        });
+    </script>
 </body>
 </html>
