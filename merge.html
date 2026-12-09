@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gabungkan PDF - Alat PDF Saya</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <a href="index.html" class="logo">Alat PDF Saya</a>
+        <nav><a href="index.html">Semua peralatan</a></nav>
+    </header>
+
+    <main>
+        <div class="workspace">
+            <h1>Gabungkan PDF</h1>
+            <p style="color: #666; margin: 10px 0 20px 0;">Gabungkan beberapa file PDF menjadi satu file tanpa kehilangan kualitas.</p>
+
+            <!-- Kotak Pilih File -->
+            <div class="drop-zone" id="drop-zone">
+                <button class="btn-pilih" id="btn-pilih">📁 Pilih berkas</button>
+                <p style="margin-top: 15px; color: #7f8c8d;">... atau seret file PDF ke sini</p>
+                <input type="file" id="file-input" multiple accept="application/pdf" style="display: none;">
+            </div>
+
+            <!-- Area Preview (Tersembunyi) -->
+            <div id="preview-area" style="display: none;">
+                <div class="preview-grid" id="file-list"></div>
+                <button class="btn-proses" id="btn-proses-gabung">Gabungkan PDF</button>
+                <div class="loading-text" id="loading">⏳ Sedang memproses... Mohon tunggu.</div>
+            </div>
+
+            <!-- Area Hasil (Tersembunyi) -->
+            <div class="hasil-area" id="hasil-area">
+                <h2 style="color: #2ecc71; margin-bottom: 10px;">✅ Berhasil Digabungkan!</h2>
+                <p style="color: #666; margin-bottom: 20px;">File PDF kamu sudah siap diunduh.</p>
+                <a href="#" id="btn-unduh-manual" class="btn-unduh">⬇️ Unduh Hasil PDF</a>
+                <br><br>
+                <a href="merge.html" style="color: #7f8c8d; text-decoration: none; font-size: 14px;">Mulai Ulang</a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Library PDF -->
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    
+    <!-- Logika JavaScript (Disatukan di sini agar anti-error) -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const dropZone = document.getElementById('drop-zone');
+            const btnPilih = document.getElementById('btn-pilih');
+            const fileInput = document.getElementById('file-input');
+            const previewArea = document.getElementById('preview-area');
+            const fileList = document.getElementById('file-list');
+            const btnProses = document.getElementById('btn-proses-gabung');
+            const loadingText = document.getElementById('loading');
+            const hasilArea = document.getElementById('hasil-area');
+            const btnUnduh = document.getElementById('btn-unduh-manual');
+
+            let filesToProcess = [];
+
+            // Fungsi Tampilkan File
+            function tampilkanFile(files) {
+                if (files.length < 2) return alert("Pilih minimal 2 file PDF ya!");
+                filesToProcess = files;
+                dropZone.style.display = 'none';
+                previewArea.style.display = 'block';
+                fileList.innerHTML = '';
+
+                for (let i = 0; i < files.length; i++) {
+                    const box = document.createElement('div');
+                    box.className = 'file-box';
+                    box.innerHTML = `<div style="font-size: 30px; margin-bottom: 10px;">📄</div><b>${files[i].name}</b>`;
+                    fileList.appendChild(box);
+                }
+                btnProses.style.display = 'inline-block'; // Munculkan tombol gabung
+            }
+
+            // Event Pilih File
+            btnPilih.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', (e) => tampilkanFile(e.target.files));
+
+            // Event Drag & Drop
+            dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.style.background = '#d6eaf8'; });
+            dropZone.addEventListener('dragleave', (e) => { e.preventDefault(); dropZone.style.background = '#f0f8ff'; });
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.style.background = '#f0f8ff';
+                tampilkanFile(e.dataTransfer.files);
+            });
+
+            // Event Tombol Gabungkan Diklik
+            btnProses.addEventListener('click', async () => {
+                // Sembunyikan tombol, tampilkan loading
+                btnProses.style.display = 'none';
+                loadingText.style.display = 'block';
+
+                try {
+                    const { PDFDocument } = PDFLib;
+                    const mergedPdf = await PDFDocument.create();
+
+                    for (let i = 0; i < filesToProcess.length; i++) {
+                        const arrayBuffer = await filesToProcess[i].arrayBuffer();
+                        const pdf = await PDFDocument.load(arrayBuffer);
+                        const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
+                        copiedPages.forEach((page) => mergedPdf.addPage(page));
+                    }
+
+                    const mergedPdfBytes = await mergedPdf.save();
+                    const blob = new Blob([mergedPdfBytes], { type: 'application/pdf' });
+                    const url = URL.createObjectURL(blob);
+
+                    // Tampilkan hasil
+                    previewArea.style.display = 'none';
+                    hasilArea.style.display = 'block';
+                    btnUnduh.href = url;
+                    btnUnduh.download = 'Hasil_Gabungan_PDF.pdf';
+
+                } catch (error) {
+                    alert("Error: " + error.message);
+                    // Kembalikan jika error
+                    btnProses.style.display = 'inline-block';
+                    loadingText.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
