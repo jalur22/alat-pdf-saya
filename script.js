@@ -1,36 +1,23 @@
-// ==========================================
-// 1. MEMUAT LIBRARY PDF-LIB
-// ==========================================
+// 1. Memuat library
 const script = document.createElement('script');
 script.src = 'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js';
 document.head.appendChild(script);
 
-script.onload = () => {
-    console.log("Mesin PDF siap!");
-};
-
-// ==========================================
-// 2. FUNGSI BANTUAN UNDUH & LOADING
-// ==========================================
-function downloadPDF(bytes, filename) {
-    const blob = new Blob([bytes], { type: 'application/pdf' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-}
-
-// ==========================================
-// 3. FUNGSI GABUNGKAN PDF
-// ==========================================
-async function mergePDFs(files) {
+// 2. Fungsi Proses Gabung (Versi Unduh Manual)
+async function prosesGabung(files) {
     if (typeof PDFLib === 'undefined') {
-        alert("Tunggu sebentar, mesin PDF sedang memuat... Coba klik lagi.");
+        alert("Tunggu bentar ya, mesin PDF sedang bersiap...");
         return;
     }
+
+    const btnProses = document.getElementById('btn-proses-gabung');
+    const statusText = document.getElementById('status-text');
+    const hasilArea = document.getElementById('hasil-area');
+    
+    // Ubah tombol jadi loading
+    btnProses.innerHTML = "⏳ Sedang Memproses...";
+    btnProses.disabled = true;
+    if(statusText) statusText.style.display = 'none';
 
     try {
         const { PDFDocument } = PDFLib;
@@ -44,71 +31,70 @@ async function mergePDFs(files) {
         }
 
         const mergedPdfBytes = await mergedPdf.save();
-        downloadPDF(mergedPdfBytes, 'Hasil_Gabungan_PDF.pdf');
         
-        // Kembalikan tampilan setelah selesai
+        // Siapkan URL file untuk diunduh manual
+        const blob = new Blob([mergedPdfBytes], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        
+        // Sembunyikan preview file, tampilkan kotak hasil
         document.getElementById('preview-area').style.display = 'none';
-        document.getElementById('drop-zone').style.display = 'block';
+        if(hasilArea) hasilArea.style.display = 'block';
         
-    } catch (error) {
-        alert("Terjadi kesalahan saat menggabungkan PDF: " + error.message);
-    }
-}
-
-// ==========================================
-// 4. FUNGSI PISAHKAN PDF (Halaman Utama)
-// ==========================================
-async function splitPDF(file) {
-    if (typeof PDFLib === 'undefined') {
-        alert("Tunggu sebentar, mesin PDF sedang memuat... Coba klik lagi.");
-        return;
-    }
-    try {
-        const { PDFDocument } = PDFLib;
-        const arrayBuffer = await file.arrayBuffer();
-        const pdf = await PDFDocument.load(arrayBuffer);
-        const totalPages = pdf.getPageCount();
-
-        let pageInput = prompt(`File PDF ini memiliki ${totalPages} halaman.\nMasukkan halaman (contoh: 1 atau 1-3):`, "1");
-        if (!pageInput) return;
-
-        let pagesToExtract = [];
-        if (pageInput.includes('-')) {
-            const parts = pageInput.split('-');
-            for (let i = parseInt(parts[0]) - 1; i <= parseInt(parts[1]) - 1; i++) {
-                if (i >= 0 && i < totalPages) pagesToExtract.push(i);
-            }
-        } else {
-            const page = parseInt(pageInput) - 1;
-            if (page >= 0 && page < totalPages) pagesToExtract.push(page);
+        // Hubungkan tombol unduh manual dengan file yang sudah jadi
+        const btnUnduh = document.getElementById('btn-unduh-manual');
+        if(btnUnduh) {
+            btnUnduh.href = url;
+            btnUnduh.download = 'Hasil_Gabungan_PDF.pdf';
         }
 
-        if (pagesToExtract.length === 0) return alert("Halaman tidak valid.");
-
-        const newPdf = await PDFDocument.create();
-        const copiedPages = await newPdf.copyPages(pdf, pagesToExtract);
-        copiedPages.forEach((page) => newPdf.addPage(page));
-        downloadPDF(await newPdf.save(), 'Hasil_Pisah_PDF.pdf');
     } catch (error) {
-        alert("Gagal memisahkan PDF: " + error.message);
+        alert("Gagal menggabungkan: " + error.message);
+        btnProses.innerHTML = "Gabungkan PDF";
+        btnProses.disabled = false;
     }
 }
 
-// ==========================================
-// 5. LOGIKA HALAMAN UTAMA (index.html)
-// ==========================================
+// 3. Fungsi Pisah PDF
+async function splitPDF(file) {
+    if (typeof PDFLib === 'undefined') return alert("Tunggu bentar ya...");
+    const { PDFDocument } = PDFLib;
+    const arrayBuffer = await file.arrayBuffer();
+    const pdf = await PDFDocument.load(arrayBuffer);
+    const totalPages = pdf.getPageCount();
+    let pageInput = prompt(`File ini punya ${totalPages} halaman.\nMasukkan halaman (contoh: 1 atau 1-3):`, "1");
+    if (!pageInput) return;
+    
+    let pagesToExtract = [];
+    if (pageInput.includes('-')) {
+        const parts = pageInput.split('-');
+        for (let i = parseInt(parts[0]) - 1; i <= parseInt(parts[1]) - 1; i++) {
+            if (i >= 0 && i < totalPages) pagesToExtract.push(i);
+        }
+    } else {
+        const page = parseInt(pageInput) - 1;
+        if (page >= 0 && page < totalPages) pagesToExtract.push(page);
+    }
+    
+    if (pagesToExtract.length === 0) return alert("Halaman tidak valid.");
+    const newPdf = await PDFDocument.create();
+    const copiedPages = await newPdf.copyPages(pdf, pagesToExtract);
+    copiedPages.forEach((page) => newPdf.addPage(page));
+    const bytes = await newPdf.save();
+    
+    const blob = new Blob([bytes], { type: 'application/pdf' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Hasil_Pisah_PDF.pdf';
+    a.click();
+}
+
+// 4. Logika Halaman Utama
 document.addEventListener('DOMContentLoaded', () => {
     const btnMerge = document.getElementById('tool-merge');
     const btnSplit = document.getElementById('tool-split');
-    const btnCompress = document.getElementById('tool-compress');
-    const btnEdit = document.getElementById('tool-edit');
 
-    if (btnMerge) {
-        btnMerge.addEventListener('click', () => {
-            window.location.href = 'merge.html'; 
-        });
-    }
-
+    if (btnMerge) btnMerge.addEventListener('click', () => window.location.href = 'merge.html');
     if (btnSplit) {
         btnSplit.addEventListener('click', () => {
             const input = document.createElement('input');
@@ -118,62 +104,49 @@ document.addEventListener('DOMContentLoaded', () => {
             input.click();
         });
     }
-
-    if (btnCompress) btnCompress.addEventListener('click', () => alert("Fitur Kompres belum tersedia."));
-    if (btnEdit) btnEdit.addEventListener('click', () => alert("Fitur Edit belum tersedia."));
 });
 
-// ==========================================
-// 6. LOGIKA HALAMAN MERGE (merge.html)
-// ==========================================
+// 5. Logika Halaman Merge
 document.addEventListener('DOMContentLoaded', () => {
     const dropZone = document.getElementById('drop-zone');
-    const fileInput = document.getElementById('file-input');
     const btnPilih = document.getElementById('btn-pilih');
+    const fileInput = document.getElementById('file-input');
+    const previewArea = document.getElementById('preview-area');
+    const fileList = document.getElementById('file-list');
+    const btnProses = document.getElementById('btn-proses-gabung');
 
-    // Hanya jalan jika kita ada di halaman merge.html
-    if (dropZone && fileInput && btnPilih) {
-        const previewArea = document.getElementById('preview-area');
-        const fileList = document.getElementById('file-list');
-        const btnProsesGabung = document.getElementById('btn-proses-gabung');
-        let filesToProcess = [];
+    if (dropZone && btnPilih && previewArea) {
+        let fileTerpilih = [];
 
-        function tampilkanFile(files) {
-            if (files.length < 2) return alert("Pilih minimal 2 file PDF.");
-            
-            filesToProcess = files;
+        function tampilkanPreview(files) {
+            if (files.length < 2) return alert("Pilih minimal 2 file PDF ya!");
+            fileTerpilih = files;
             dropZone.style.display = 'none';
             previewArea.style.display = 'block';
             fileList.innerHTML = '';
 
-            for (let file of files) {
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
                 const box = document.createElement('div');
-                box.style.cssText = "border: 1px solid #ccc; padding: 15px; border-radius: 5px; background: white; width: 130px; text-align: center; font-size: 12px; overflow: hidden;";
-                box.innerHTML = `
-                    <svg viewBox="0 0 24 24" fill="none" stroke="#e74c3c" stroke-width="2" style="width:40px; height:40px; margin-bottom:10px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-                    <br><b>${file.name}</b>
-                `;
+                box.style.cssText = "border: 1px solid #ccc; padding: 15px; border-radius: 8px; background: white; width: 130px; text-align: center; font-size: 12px; word-wrap: break-word;";
+                box.innerHTML = `<div style="font-size: 30px; margin-bottom: 10px;">📄</div><b>${file.name}</b>`;
                 fileList.appendChild(box);
             }
         }
 
         btnPilih.addEventListener('click', () => fileInput.click());
-        fileInput.addEventListener('change', (e) => tampilkanFile(e.target.files));
+        fileInput.addEventListener('change', (e) => tampilkanPreview(e.target.files));
 
-        ['dragenter', 'dragover'].forEach(ev => dropZone.addEventListener(ev, (e) => { e.preventDefault(); dropZone.classList.add('dragover'); }));
-        ['dragleave', 'drop'].forEach(ev => dropZone.addEventListener(ev, (e) => { e.preventDefault(); dropZone.classList.remove('dragover'); }));
-        dropZone.addEventListener('drop', (e) => tampilkanFile(e.dataTransfer.files));
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.style.background = '#d6eaf8'; });
+        dropZone.addEventListener('dragleave', (e) => { e.preventDefault(); dropZone.style.background = '#f0f8ff'; });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.style.background = '#f0f8ff';
+            tampilkanPreview(e.dataTransfer.files);
+        });
 
-        if (btnProsesGabung) {
-            btnProsesGabung.addEventListener('click', () => {
-                btnProsesGabung.innerHTML = "⏳ Memproses...";
-                btnProsesGabung.disabled = true;
-                setTimeout(() => {
-                    mergePDFs(filesToProcess);
-                    btnProsesGabung.innerHTML = "Gabungkan PDF";
-                    btnProsesGabung.disabled = false;
-                }, 100);
-            });
+        if (btnProses) {
+            btnProses.addEventListener('click', () => prosesGabung(fileTerpilih));
         }
     }
 });
