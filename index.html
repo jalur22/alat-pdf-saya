@@ -16,36 +16,28 @@
         <section class="hero">
             <div class="hero-icon">📄</div>
             <h1>Alat PDF Saya</h1>
-            <p>Alat PDF gratis dan mudah digunakan yang membuat Anda lebih produktif – online dan offline.</p>
-            <input type="text" placeholder="🔍 Mencari alat..." class="search-bar">
+            <p>Alat PDF gratis dan mudah digunakan yang membuat Anda lebih produktif.</p>
         </section>
 
         <section class="grid-container">
-            <!-- Baris 1 -->
             <div class="tool-card" id="tool-merge"><span class="star">☆</span><div class="tool-icon">🔗</div><h3>Gabungkan PDF</h3></div>
-            <div class="tool-card" id="tool-split"><span class="star">☆</span><div class="tool-icon">✂️</div><h3>PDF terpisah</h3></div>
+            <div class="tool-card"><span class="star">☆</span><div class="tool-icon">✂️</div><h3>PDF terpisah</h3></div>
             <div class="tool-card"><span class="star">☆</span><div class="tool-icon">🗜️</div><h3>Kompres PDF</h3></div>
             <div class="tool-card"><span class="star">☆</span><div class="tool-icon">✏️</div><h3>Edit PDF</h3></div>
             <div class="tool-card"><span class="star">☆</span><div class="tool-icon">✒️</div><h3>Tanda tangan PDF</h3></div>
             <div class="tool-card"><span class="star">☆</span><div class="tool-icon">🔄</div><h3>Konverter PDF</h3></div>
-            
-            <!-- Baris 2 -->
             <div class="tool-card"><span class="star">☆</span><div class="tool-icon">🖼️</div><h3>Konversi Gambar ke PDF</h3></div>
             <div class="tool-card"><span class="star">☆</span><div class="tool-icon">📸</div><h3>Konversi PDF ke Gambar</h3></div>
             <div class="tool-card"><span class="star">☆</span><div class="tool-icon">📤</div><h3>Ekstrak gambar PDF</h3></div>
             <div class="tool-card"><span class="star">☆</span><div class="tool-icon">🔒</div><h3>Lindungi PDF</h3></div>
             <div class="tool-card"><span class="star">☆</span><div class="tool-icon">📂</div><h3>Buka PDF</h3></div>
             <div class="tool-card"><span class="star">☆</span><div class="tool-icon">🔃</div><h3>Putar halaman PDF</h3></div>
-
-            <!-- Baris 3 -->
             <div class="tool-card"><span class="star">☆</span><div class="tool-icon">🗑️</div><h3>Hapus halaman PDF</h3></div>
             <div class="tool-card"><span class="star">☆</span><div class="tool-icon">📑</div><h3>Ekstrak halaman PDF</h3></div>
             <div class="tool-card"><span class="star">☆</span><div class="tool-icon">🔀</div><h3>Susun ulang halaman PDF</h3></div>
             <div class="tool-card"><span class="star">☆</span><div class="tool-icon">🌐</div><h3>Konversi halaman web ke PDF</h3></div>
             <div class="tool-card"><span class="star">☆</span><div class="tool-icon">🔍</div><h3>OCR PDF</h3></div>
             <div class="tool-card"><span class="star">☆</span><div class="tool-icon">💧</div><h3>Tambah tanda air</h3></div>
-
-            <!-- Baris 4 -->
             <div class="tool-card"><span class="star">☆</span><div class="tool-icon">#️⃣</div><h3>Tambah nomor halaman</h3></div>
             <div class="tool-card"><span class="star">☆</span><div class="tool-icon">🖥️</div><h3>Hamparan PDF</h3></div>
             <div class="tool-card"><span class="star">☆</span><div class="tool-icon">⚖️</div><h3>Bandingkan PDF</h3></div>
@@ -60,6 +52,63 @@
             </button>
         </div>
     </main>
-    <script src="script.js"></script>
+
+    <!-- SCRIPT LANGSUNG DI SINI (Tidak pakai script.js lagi) -->
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const btnMerge = document.getElementById('tool-merge');
+
+            if (btnMerge) {
+                btnMerge.addEventListener('click', () => {
+                    // Buat input file secara diam-diam
+                    const fileInput = document.createElement('input');
+                    fileInput.type = 'file';
+                    fileInput.accept = 'application/pdf';
+                    fileInput.multiple = true;
+                    
+                    // Saat file dipilih
+                    fileInput.onchange = async (e) => {
+                        const files = e.target.files;
+                        if (files.length < 2) {
+                            return alert("Pilih minimal 2 file PDF untuk digabungkan!");
+                        }
+
+                        alert("Sedang memproses " + files.length + " file PDF...");
+
+                        try {
+                            const { PDFDocument } = PDFLib;
+                            const mergedPdf = await PDFDocument.create();
+
+                            for (let i = 0; i < files.length; i++) {
+                                const fileBytes = await files[i].arrayBuffer();
+                                const pdf = await PDFDocument.load(fileBytes);
+                                const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
+                                copiedPages.forEach((page) => mergedPdf.addPage(page));
+                            }
+
+                            // Proses unduh
+                            const finalPdfBytes = await mergedPdf.save();
+                            const blob = new Blob([finalPdfBytes], { type: 'application/pdf' });
+                            const url = URL.createObjectURL(blob);
+                            
+                            const linkUnduh = document.createElement('a');
+                            linkUnduh.href = url;
+                            linkUnduh.download = 'Hasil_Gabungan_PDF.pdf';
+                            document.body.appendChild(linkUnduh);
+                            linkUnduh.click();
+                            document.body.removeChild(linkUnduh);
+
+                            alert("Berhasil! File gabungan PDF telah diunduh.");
+                        } catch (error) {
+                            alert("Gagal memproses PDF: " + error.message);
+                        }
+                    };
+                    
+                    fileInput.click(); // Buka jendela file
+                });
+            }
+        });
+    </script>
 </body>
 </html>
